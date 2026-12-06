@@ -1,0 +1,16 @@
+{
+  "name": "Blinkit Executive",
+  "dataColors": [
+    "#06A77D",
+    "#315FBD",
+    "#F2A93B",
+    "#8B6DE0",
+    "#E35D6A",
+    "#17A2B8",
+    "#607D8B",
+    "#9BA7B4"
+  ],
+  "background": "#F3F6FA",
+  "foreground": "#172338",
+  "tableAccent": "#06A77D"
+}

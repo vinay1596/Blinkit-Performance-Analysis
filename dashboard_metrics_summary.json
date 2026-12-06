@@ -1,0 +1,36 @@
+{
+  "period": {
+    "start": "2023-03-16",
+    "end": "2024-11-05"
+  },
+  "kpis": {
+    "order_revenue": 11009308.5,
+    "orders": 5000,
+    "aov": 2201.86,
+    "on_time_rate": 0.694,
+    "marketing_spend": 16319838.24,
+    "marketing_attributed_revenue": 32193407.37,
+    "weighted_roas": 1.9727,
+    "recorded_item_value": 4972415.43,
+    "recorded_units": 10034
+  },
+  "comparisons": {
+    "apr_oct_2024_vs_2023_sales_pct": -4.51,
+    "apr_oct_2024_vs_2023_orders_pct": -2.12
+  },
+  "quality": {
+    "unmatched_order_customer_ids": 0,
+    "unmatched_order_item_product_ids": 0,
+    "primary_inventory_damaged_gt_received_rows": 29255,
+    "inventoryNew_product_date_conflict_groups": 4040
+  },
+  "counts": {
+    "customers": 2500,
+    "orders": 5000,
+    "products": 268,
+    "order_items": 5000,
+    "marketing_rows": 5400,
+    "inventory_rows": 75172,
+    "inventoryNew_rows": 10746
+  }
+}

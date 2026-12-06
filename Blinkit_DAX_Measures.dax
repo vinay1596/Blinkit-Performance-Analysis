@@ -1,0 +1,61 @@
+-- BLINKIT MANAGEMENT DASHBOARD — DAX MEASURES
+-- Create these after loading the six queries from the PowerQuery folder.
+-- Suggested table names: Customers, Orders, OrderItems, Products, Marketing, Inventory.
+
+-- DATE TABLE (Modeling > New table)
+Date = CALENDARAUTO()
+
+-- DATE COLUMNS (create as calculated columns on Date)
+Year = YEAR('Date'[Date])
+Month Number = MONTH('Date'[Date])
+Month = FORMAT('Date'[Date], "MMM")
+YearMonth = FORMAT('Date'[Date], "yyyy-MM")
+YearMonthSort = YEAR('Date'[Date]) * 100 + MONTH('Date'[Date])
+
+-- CORE ORDER KPIs
+Total Sales = SUM(Orders[order_total])
+Total Orders = DISTINCTCOUNT(Orders[order_id])
+Average Order Value = DIVIDE([Total Sales], [Total Orders])
+Ordering Customers = DISTINCTCOUNT(Orders[customer_id])
+
+-- DELIVERY KPIs (status as supplied in source)
+On Time Orders = CALCULATE([Total Orders], Orders[delivery_status] = "On Time")
+Slightly Delayed Orders = CALCULATE([Total Orders], Orders[delivery_status] = "Slightly Delayed")
+Significantly Delayed Orders = CALCULATE([Total Orders], Orders[delivery_status] = "Significantly Delayed")
+On Time Rate = DIVIDE([On Time Orders], [Total Orders])
+Delayed Rate = DIVIDE([Slightly Delayed Orders] + [Significantly Delayed Orders], [Total Orders])
+Significantly Delayed Rate = DIVIDE([Significantly Delayed Orders], [Total Orders])
+Average Delivery Delta Minutes =
+AVERAGEX(
+    Orders,
+    (Orders[actual_delivery_time] - Orders[promised_delivery_time]) * 1440
+)
+
+-- PAYMENT
+Payment Orders = [Total Orders]
+
+-- CUSTOMER MASTER (these are profile measures, not necessarily limited to the Orders extract)
+Customer Profiles = DISTINCTCOUNT(Customers[customer_id])
+Customer Master Lifetime Orders = SUM(Customers[total_orders])
+
+-- RECORDED ITEM METRICS (do not label as total order sales)
+Recorded Item Value = SUMX(OrderItems, OrderItems[quantity] * OrderItems[unit_price])
+Recorded Units = SUM(OrderItems[quantity])
+Recorded Item Lines = COUNTROWS(OrderItems)
+
+-- MARKETING (weighted ROAS, not average row-level ROAS)
+Marketing Spend = SUM(Marketing[spend])
+Campaign Attributed Revenue = SUM(Marketing[revenue_generated])
+Weighted ROAS = DIVIDE([Campaign Attributed Revenue], [Marketing Spend])
+Impressions = SUM(Marketing[impressions])
+Clicks = SUM(Marketing[clicks])
+Conversions = SUM(Marketing[conversions])
+Click Through Rate = DIVIDE([Clicks], [Impressions])
+Click-to-Conversion Rate = DIVIDE([Conversions], [Clicks])
+
+-- INVENTORY QUALITY MONITORING ONLY — do not use stock totals as a trusted KPI until definitions are confirmed
+Inventory Rows = COUNTROWS(Inventory)
+Inventory Damaged Greater Than Received Rows =
+COUNTROWS(
+    FILTER(Inventory, Inventory[damaged_stock] > Inventory[stock_received])
+)

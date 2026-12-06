@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blinkit | Management Performance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#101d32;--navy2:#172a43;--green:#06a77d;--green2:#dff7ee;--ink:#172338;--muted:#6e7c8f;--line:#e6ebf1;--bg:#f3f6fa;--white:#fff;--amber:#f2a93b;--red:#e35d6a;--blue:#4c7cf3;--purple:#8b6de0}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+.topbar{height:76px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 34px;gap:24px}
+.brand{display:flex;align-items:center;gap:13px} .mark{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;font-weight:900;font-size:18px;color:white}
+.brand h1{font-size:17px;letter-spacing:.2px;margin:0;font-weight:750} .brand small{display:block;color:#aebed1;font-size:11px;margin-top:4px;letter-spacing:.3px}
+.period{font-size:12px;color:#d6dfeb;text-align:right;line-height:1.5} .period b{color:#fff}
+.shell{max-width:1440px;margin:0 auto;padding:25px 30px 40px}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:21px} .heading h2{font-size:25px;margin:0 0 5px;letter-spacing:-.5px} .heading p{margin:0;color:var(--muted);font-size:13px}
+.control{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)} select{border:1px solid #d8e0e9;border-radius:8px;padding:9px 28px 9px 11px;background:#fff;color:var(--ink);font-size:12px}
+.nav{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:21px;overflow:auto} .nav button{border:0;background:transparent;padding:11px 15px;color:#68778b;font-size:13px;font-weight:650;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.nav button.active{color:var(--green);border-color:var(--green)} .page{display:none} .page.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:16px 17px;box-shadow:0 3px 12px rgba(18,37,63,.035);min-height:104px}
+.kpi .label{font-size:11px;color:var(--muted);font-weight:650;letter-spacing:.3px;text-transform:uppercase} .kpi .value{font-weight:780;font-size:25px;letter-spacing:-.8px;margin-top:9px;color:var(--navy)} .kpi .sub{font-size:10px;color:var(--muted);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:15px;margin-bottom:15px} .gridEqual{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:17px 18px;box-shadow:0 3px 12px rgba(18,37,63,.035);min-width:0}
+.panel h3{font-size:14px;margin:0;color:var(--navy);font-weight:750} .panel .subhead{font-size:11px;color:var(--muted);margin-top:5px;margin-bottom:11px}
+.chartbox{height:280px;position:relative} .chartbox.small{height:245px} .chartbox.tall{height:315px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} .insight{padding:15px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe} .insight .tag{font-size:10px;font-weight:800;color:var(--green);letter-spacing:.5px;text-transform:uppercase} .insight p{font-size:12px;line-height:1.55;margin:7px 0 0;color:#4c5b6f}
+.callout{border-radius:12px;padding:15px 17px;border:1px solid #f3dbac;background:#fff9ed;color:#6b4d18;font-size:12px;line-height:1.6;margin-bottom:15px} .callout strong{color:#51380e}
+.note{font-size:10px;color:#7d8998;line-height:1.55;margin-top:12px} .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--green2);color:#087655;font-size:10px;font-weight:750}
+.footer{margin-top:20px;color:#8a96a5;font-size:10px;display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding-top:13px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.topbar{padding:0 17px} .shell{padding:19px 14px 30px} .heading{align-items:flex-start;flex-direction:column} .kpis{grid-template-columns:repeat(2,1fr)} .grid2,.gridEqual{grid-template-columns:1fr} .insights{grid-template-columns:1fr} .period{display:none}}
+</style></head>
+<body>
+<header class="topbar"><div class="brand"><div class="mark">B</div><div><h1>BLINKIT | MANAGEMENT INTELLIGENCE</h1><small>BUSINESS PERFORMANCE • EXECUTIVE VIEW</small></div></div><div class="period">DATA PERIOD<br><b>16 Mar 2023 — 05 Nov 2024</b></div></header>
+<main class="shell">
+<div class="heading"><div><h2>Performance at a glance</h2><p>Sales, delivery, customer mix and marketing effectiveness across the observed dataset.</p></div><div class="control">Trend period <select id="yearFilter"><option value="all">All periods</option><option value="2023">2023</option><option value="2024">2024</option></select></div></div>
+<nav class="nav"><button class="active" data-page="overview">Executive Overview</button><button data-page="customers">Customers & Products</button><button data-page="marketing">Marketing & Data Health</button></nav>
+<section id="overview" class="page active">
+<div class="kpis">
+ <div class="kpi"><div class="label">Order revenue</div><div class="value">₹1.10 Cr</div><div class="sub">5,000 recorded orders</div></div>
+ <div class="kpi"><div class="label">Average order value</div><div class="value">₹2,202</div><div class="sub">Order revenue ÷ orders</div></div>
+ <div class="kpi"><div class="label">On-time delivery</div><div class="value">69.4%</div><div class="sub">Status field: On Time</div></div>
+ <div class="kpi"><div class="label">Marketing spend</div><div class="value">₹1.63 Cr</div><div class="sub">Campaign performance table</div></div>
+ <div class="kpi"><div class="label">Attributed campaign revenue</div><div class="value">₹3.22 Cr</div><div class="sub">Not reconciled to order revenue</div></div>
+ <div class="kpi"><div class="label">Weighted ROAS</div><div class="value">1.97x</div><div class="sub">Attributed revenue ÷ spend</div></div>
+</div>
+<div class="grid2"><article class="panel"><h3>Monthly order revenue & volume</h3><div class="subhead">Order totals by order date • revenue shown in ₹ lakh</div><div class="chartbox"><canvas id="salesTrend"></canvas></div><div class="note">March 2023 and November 2024 are partial months. November 2024 contains data only through 4 Nov.</div></article>
+<article class="panel"><h3>Delivery status mix</h3><div class="subhead">Share of all recorded orders</div><div class="chartbox"><canvas id="deliveryMix"></canvas></div><div class="note">The status field is used as supplied. On-time records can be up to 5 minutes after the promised timestamp, consistent with a small grace window.</div></article></div>
+<div class="gridEqual"><article class="panel"><h3>Payment method mix</h3><div class="subhead">Order count by payment method</div><div class="chartbox small"><canvas id="paymentMix"></canvas></div></article>
+<article class="panel"><h3>Management takeaways</h3><div class="subhead">Signals worth discussing in the review</div><div class="insights" style="grid-template-columns:1fr">
+ <div class="insight"><div class="tag">Sales trend</div><p>April–October 2024 order revenue was <b>4.5% lower</b> than the same months in 2023; order count was <b>2.1% lower</b>. This uses complete matching months only.</p></div>
+ <div class="insight"><div class="tag">Delivery opportunity</div><p><b>30.6%</b> of orders were marked delayed; <b>9.9%</b> were significantly delayed. Average actual-vs-promised difference was <b>4.4 minutes</b>.</p></div>
+ <div class="insight"><div class="tag">Channel comparison</div><p>Email delivered the highest weighted channel ROAS at <b>2.05x</b>; App was lowest at <b>1.92x</b>. The spread is relatively narrow.</p></div>
+</div></article></div>
+</section>
+<section id="customers" class="page">
+<div class="callout"><strong>Interpretation note:</strong> customer segment and area charts describe the customer master (2,500 profiles), while product/category value is based on recorded order-item rows. These product values do not reconcile to order revenue and should be treated as item-level indicators, not total sales by category.</div>
+<div class="grid2"><article class="panel"><h3>Customer profile by segment</h3><div class="subhead">Customer master records • 2,500 profiles</div><div class="chartbox small"><canvas id="segmentMix"></canvas></div></article><article class="panel"><h3>Top customer areas</h3><div class="subhead">Number of customer profiles by area • top 10</div><div class="chartbox tall"><canvas id="areaChart"></canvas></div></article></div>
+<div class="grid2"><article class="panel"><h3>Recorded item value by category</h3><div class="subhead">Quantity × unit price • ₹ lakh • recorded order-item rows only</div><div class="chartbox tall"><canvas id="categoryChart"></canvas></div></article><article class="panel"><h3>Top products by recorded item value</h3><div class="subhead">Quantity × unit price • ₹ lakh</div><div class="chartbox tall"><canvas id="productChart"></canvas></div></article></div>
+<div class="panel"><h3>Product mix observation</h3><div class="subhead">The largest recorded item-value categories</div><div class="insights">
+ <div class="insight"><div class="tag">Leading category</div><p><b>Dairy & Breakfast</b> leads recorded item value at <b>₹6.39 lakh</b>.</p></div>
+ <div class="insight"><div class="tag">Items captured</div><p><b>5,000</b> order-item rows and <b>10,034</b> recorded units are available. There is one item row per order in this extract.</p></div>
+ <div class="insight"><div class="tag">Coverage caveat</div><p>Recorded item value is <b>49.72 lakh</b> versus order revenue of <b>₹110.09 lakh</b>; do not present it as a reconciled sales split.</p></div>
+</div></div>
+</section>
+<section id="marketing" class="page">
+<div class="kpis">
+ <div class="kpi"><div class="label">Impressions</div><div class="value">2.95 Cr</div><div class="sub">All campaign records</div></div>
+ <div class="kpi"><div class="label">Clicks</div><div class="value">29.74 L</div><div class="sub">All campaign records</div></div>
+ <div class="kpi"><div class="label">Conversions</div><div class="value">2.98 L</div><div class="sub">All campaign records</div></div>
+ <div class="kpi"><div class="label">Click-through rate</div><div class="value">10.09%</div><div class="sub">Clicks ÷ impressions</div></div>
+ <div class="kpi"><div class="label">Click-to-conversion</div><div class="value">10.02%</div><div class="sub">Conversions ÷ clicks</div></div>
+ <div class="kpi"><div class="label">Campaign records</div><div class="value">5,400</div><div class="sub">Across 9 campaign names</div></div>
+</div>
+<div class="callout"><strong>Revenue separation:</strong> marketing revenue is the <i>revenue_generated</i> field in the campaign table. It is not joined to order IDs and must not be added to, or substituted for, the ₹1.10 Cr order revenue figure.</div>
+<div class="grid2"><article class="panel"><h3>Monthly campaign spend vs attributed revenue</h3><div class="subhead">₹ lakh • campaign date</div><div class="chartbox"><canvas id="marketingTrend"></canvas></div><div class="note">November 2024 is partial. ROAS uses total attributed revenue divided by total spend, not the average of row-level ROAS values.</div></article><article class="panel"><h3>Weighted ROAS by channel</h3><div class="subhead">Attributed revenue ÷ spend</div><div class="chartbox"><canvas id="channelChart"></canvas></div></article></div>
+<div class="gridEqual"><article class="panel"><h3>Campaign ranking by weighted ROAS</h3><div class="subhead">Revenue ÷ spend, grouped by campaign name</div><div class="chartbox tall"><canvas id="campaignChart"></canvas></div></article>
+<article class="panel"><h3>Inventory data quality — action required</h3><div class="subhead">Inventory is not promoted as an operational KPI because source semantics need reconciliation.</div>
+ <div class="insight" style="margin-bottom:10px"><div class="tag" style="color:#c47a0a">Primary daily inventory table</div><p><b>75,172</b> rows across 600 dates. <b>29,255</b> records have damaged_stock greater than stock_received. Confirm whether these are period movements, cumulative values, or data errors before using damage-rate KPIs.</p></div>
+ <div class="insight"><div class="tag" style="color:#c47a0a">Alternate inventoryNew sheet</div><p><b>10,746</b> rows across 21 dates, with <b>4,040</b> product-date groups containing multiple records. Keep it out of the reporting model until the conflicting records are resolved.</p></div>
+ <div class="note">The dashboard intentionally avoids stock-on-hand and inventory damage-rate claims: the file does not provide a verified on-hand balance, and the damaged/received semantics are not sufficiently clear.</div>
+</article></div>
+</section>
+<div class="footer"><span>Source: blinkit_dataset_cleaned(1).xlsx • Aggregated view only; customer PII excluded from this dashboard.</span><span>Prepared for management review • Currency shown in INR</span></div>
+</main>
+<script>
+const D={"months":["Mar 23","Apr 23","May 23","Jun 23","Jul 23","Aug 23","Sep 23","Oct 23","Nov 23","Dec 23","Jan 24","Feb 24","Mar 24","Apr 24","May 24","Jun 24","Jul 24","Aug 24","Sep 24","Oct 24","Nov 24"],"monthKeys":["2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11"],"sales":[272878.96,554344.77,608213.54,505227.66,567639.91,623472.35,571117.81,578369.83,567783.74,615709.03,560423.56,545090.11,543181.85,538754.75,574163.61,539074.85,573111.98,546194.57,518695.03,537702.94,68157.65],"orders":[120,238,276,232,244,285,262,254,265,268,270,252,251,241,263,248,256,251,247,247,30],"onTime":[80,162,190,176,171,202,189,187,168,179,191,170,177,179,178,179,171,173,167,161,20],"slightDelay":[30,55,63,38,59,63,47,40,59,53,48,58,54,43,52,41,62,54,54,57,7],"significantDelay":[10,21,23,18,14,20,26,27,38,36,31,24,20,19,33,28,23,24,26,29,3],"mktMonths":["Mar 23","Apr 23","May 23","Jun 23","Jul 23","Aug 23","Sep 23","Oct 23","Nov 23","Dec 23","Jan 24","Feb 24","Mar 24","Apr 24","May 24","Jun 24","Jul 24","Aug 24","Sep 24","Oct 24","Nov 24"],"mktMonthKeys":["2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11"],"mktSpend":[411333.31,830706.7,859887.38,809060.55,847800.6,823819.51,840577.36,853054.72,787118.65,821852.4,831013.03,768588.32,882881.94,811449.8,854702.6,803233.34,878179.48,813535.04,834408.68,820906.55,135728.28],"mktRevenue":[800820.4,1609323.43,1693253.63,1587297.28,1667046.43,1596924.03,1653199.71,1640209.59,1599958.72,1672871.85,1590007.94,1587988.12,1683644.78,1560934.72,1732070.87,1649846.1,1706771.13,1638993.88,1602612.98,1662662.87,256968.91],"mktROAS":[1.947,1.937,1.969,1.962,1.966,1.938,1.967,1.923,2.033,2.035,1.913,2.066,1.907,1.924,2.027,2.054,1.944,2.015,1.921,2.025,1.893],"statusLabels":["On Time","Slightly Delayed","Significantly Delayed"],"statusValues":[3470,1037,493],"paymentLabels":["Cash","UPI","Card","Wallet"],"paymentValues":[1257,1214,1285,1244],"paymentSales":[2770463.99,2658282.71,2865557.53,2715004.27],"segmentLabels":["Premium","Inactive","Regular","New"],"segmentValues":[633,600,639,628],"areaLabels":["Jalna","Orai","Bathinda","Deoghar","Ratlam","Ghaziabad","Kishanganj","Nandyal","Kadapa","Gandhinagar"],"areaValues":[18,17,17,17,16,16,15,14,14,14],"categoryLabels":["Dairy & Breakfast","Pharmacy","Fruits & Vegetables","Pet Care","Household Care","Personal Care","Snacks & Munchies","Cold Drinks & Juices","Grocery & Staples","Baby Care","Instant & Frozen Food"],"categoryValues":[639222.19,592368.57,559053.08,539888.75,444244.25,394894.61,394648.71,392717.62,359937.82,348227.18,307212.65],"categoryUnits":[1114,973,966,1003,1078,887,963,758,895,655,742],"productLabels":["Vitamins","Pet Treats","Cough Syrup","Toilet Cleaner","Bread","Dish Soap","Cat Food","Baby Wipes","Onions","Baby Food"],"productValues":[260822.01,252007.37,203569.98,199837.48,184851.1,184441.21,166596.39,158768.41,138858.42,137442.79],"channelLabels":["App","Email","SMS","Social Media"],"channelROAS":[1.917,2.049,1.985,1.944],"channelSpend":[4213378.75,3997488.04,3998607.54,4110363.91],"channelRevenue":[8075010.49,8189331.58,7938649.32,7990415.98],"campaignLabels":["Referral Program","Email Campaign","App Push Notification","Weekend Special","Membership Drive","New User Discount","Festival Offer","Flash Sale","Category Promotion"],"campaignROAS":[2.03,1.989,1.987,1.985,1.969,1.966,1.952,1.941,1.936],"campaignRevenue":[3691382.6,3601785.22,3554370.0,3571451.83,3524951.25,3603860.17,3507063.91,3556087.02,3582455.37]};
+const palette=['#06a77d','#4c7cf3','#f2a93b','#8b6de0','#e35d6a','#17a2b8','#607d8b','#9ba7b4'];
+const axisColor='#7b8796', gridColor='#edf1f5';
+const moneyL=v=>'₹'+(v/100000).toFixed(1)+'L';
+const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:7,color:'#657286',font:{size:10}}},tooltip:{backgroundColor:'#13243b',padding:10,titleFont:{size:11},bodyFont:{size:11}}},scales:{x:{grid:{display:false},ticks:{color:axisColor,font:{size:10}}},y:{grid:{color:gridColor},ticks:{color:axisColor,font:{size:10}}}}};
+const instances={};
+function chart(id,config){if(instances[id]) instances[id].destroy(); instances[id]=new Chart(document.getElementById(id),config);}
+function drawOverview(){
+ const year=document.getElementById('yearFilter').value;
+ const idx=D.monthKeys.map((m,i)=>({m,i})).filter(x=>year==='all'||x.m.startsWith(year));
+ chart('salesTrend',{type:'bar',data:{labels:idx.map(x=>D.months[x.i]),datasets:[{type:'bar',label:'Order revenue (₹ lakh)',data:idx.map(x=>D.sales[x.i]/100000),backgroundColor:'#a9e6d2',borderRadius:5,yAxisID:'y'},{type:'line',label:'Orders',data:idx.map(x=>D.orders[x.i]),borderColor:'#315fbd',backgroundColor:'#315fbd',pointRadius:2,tension:.28,yAxisID:'y1'}]},options:{...baseOpts,scales:{x:baseOpts.scales.x,y:{...baseOpts.scales.y,title:{display:true,text:'₹ lakh',color:axisColor,font:{size:10}}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:axisColor,font:{size:10}}}}}});
+ chart('deliveryMix',{type:'doughnut',data:{labels:D.statusLabels,datasets:[{data:D.statusValues,backgroundColor:['#06a77d','#f2a93b','#e35d6a'],borderWidth:0,hoverOffset:4}]},options:{...baseOpts,cutout:'66%',plugins:{...baseOpts.plugins,legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:16,font:{size:10}}}}}});
+ chart('paymentMix',{type:'bar',data:{labels:D.paymentLabels,datasets:[{label:'Orders',data:D.paymentValues,backgroundColor:['#4c7cf3','#06a77d','#f2a93b','#8b6de0'],borderRadius:5}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true},y:{...baseOpts.scales.y,grid:{display:false}}}}});
+}
+function drawCustomers(){
+ chart('segmentMix',{type:'doughnut',data:{labels:D.segmentLabels,datasets:[{data:D.segmentValues,backgroundColor:['#06a77d','#4c7cf3','#f2a93b','#8b6de0'],borderWidth:0}]},options:{...baseOpts,cutout:'64%',plugins:{...baseOpts.plugins,legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:15,font:{size:10}}}}}});
+ chart('areaChart',{type:'bar',data:{labels:D.areaLabels,datasets:[{label:'Customer profiles',data:D.areaValues,backgroundColor:'#a8c4ff',borderRadius:4}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true},y:{...baseOpts.scales.y,grid:{display:false}}}}});
+ chart('categoryChart',{type:'bar',data:{labels:D.categoryLabels,datasets:[{label:'Recorded item value (₹ lakh)',data:D.categoryValues.map(x=>x/100000),backgroundColor:'#8fd9c0',borderRadius:4}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true},y:{...baseOpts.scales.y,grid:{display:false},ticks:{font:{size:9}}}}}});
+ chart('productChart',{type:'bar',data:{labels:D.productLabels,datasets:[{label:'Recorded item value (₹ lakh)',data:D.productValues.map(x=>x/100000),backgroundColor:'#bdafea',borderRadius:4}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true},y:{...baseOpts.scales.y,grid:{display:false},ticks:{font:{size:9}}}}}});
+}
+function drawMarketing(){
+ const year=document.getElementById('yearFilter').value;
+ const idx=D.mktMonthKeys.map((m,i)=>({m,i})).filter(x=>year==='all'||x.m.startsWith(year));
+ chart('marketingTrend',{type:'line',data:{labels:idx.map(x=>D.mktMonths[x.i]),datasets:[{label:'Spend (₹ lakh)',data:idx.map(x=>D.mktSpend[x.i]/100000),borderColor:'#4c7cf3',backgroundColor:'#4c7cf3',tension:.25,pointRadius:2},{label:'Attributed revenue (₹ lakh)',data:idx.map(x=>D.mktRevenue[x.i]/100000),borderColor:'#06a77d',backgroundColor:'#06a77d',tension:.25,pointRadius:2}]},options:{...baseOpts}});
+ chart('channelChart',{type:'bar',data:{labels:D.channelLabels,datasets:[{label:'Weighted ROAS (x)',data:D.channelROAS,backgroundColor:'#94d8c2',borderRadius:5}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true,ticks:{callback:v=>v.toFixed(1)+'x',color:axisColor,font:{size:10}}},y:{...baseOpts.scales.y,grid:{display:false}}}}});
+ chart('campaignChart',{type:'bar',data:{labels:D.campaignLabels,datasets:[{label:'Weighted ROAS (x)',data:D.campaignROAS,backgroundColor:'#f2c879',borderRadius:4}]},options:{...baseOpts,indexAxis:'y',plugins:{...baseOpts.plugins,legend:{display:false}},scales:{x:{...baseOpts.scales.x,beginAtZero:true,ticks:{callback:v=>v.toFixed(1)+'x',color:axisColor,font:{size:10}}},y:{...baseOpts.scales.y,grid:{display:false},ticks:{font:{size:9}}}}}});
+}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='overview')drawOverview();if(name==='customers')drawCustomers();if(name==='marketing')drawMarketing();}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.getElementById('yearFilter').addEventListener('change',()=>{if(document.getElementById('overview').classList.contains('active'))drawOverview();if(document.getElementById('marketing').classList.contains('active'))drawMarketing();});
+drawOverview();
+</script></body></html>
